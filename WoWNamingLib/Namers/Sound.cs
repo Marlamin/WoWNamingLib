@@ -62,7 +62,7 @@ namespace WoWNamingLib.Namers
                             {
                                 if (Namer.NeedsName((int)soundFileDataID))
                                 {
-                                    NewFileManager.AddNewFile(soundFileDataID, "Sound/Creature/" + Path.GetFileNameWithoutExtension(modelFilename) + "/" + Path.GetFileNameWithoutExtension(modelFilename) + "_footstep_" + footstepSound.TerrainType + "_" + soundFileDataID + ".ogg");
+                                    NameSoundFile(soundFileDataID, "Sound/Creature/" + Path.GetFileNameWithoutExtension(modelFilename) + "/" + Path.GetFileNameWithoutExtension(modelFilename) + "_footstep_" + footstepSound.TerrainType + "_" + soundFileDataID + ".ogg");
                                 }
                             }
 
@@ -72,7 +72,7 @@ namespace WoWNamingLib.Namers
                                 {
                                     if (Namer.NeedsName((int)soundFileDataID))
                                     {
-                                        NewFileManager.AddNewFile(soundFileDataID, "Sound/Creature/" + Path.GetFileNameWithoutExtension(modelFilename) + "/" + Path.GetFileNameWithoutExtension(modelFilename) + "_footstep_splash_" + footstepSound.TerrainType + "_" + soundFileDataID + ".ogg");
+                                        NameSoundFile(soundFileDataID, "Sound/Creature/" + Path.GetFileNameWithoutExtension(modelFilename) + "/" + Path.GetFileNameWithoutExtension(modelFilename) + "_footstep_splash_" + footstepSound.TerrainType + "_" + soundFileDataID + ".ogg");
                                     }
                                 }
                             }
@@ -119,7 +119,7 @@ namespace WoWNamingLib.Namers
                         if (Namer.NeedsName((int)soundFileDataID))
                         {
                             var soundType = CSDColToSoundType(col);
-                            NewFileManager.AddNewFile(soundFileDataID, "Sound/Creature/" + Path.GetFileNameWithoutExtension(modelFilename) + "/" + Path.GetFileNameWithoutExtension(modelFilename) + "_" + soundType + "_" + soundFileDataID + ".ogg");
+                            NameSoundFile(soundFileDataID, "Sound/Creature/" + Path.GetFileNameWithoutExtension(modelFilename) + "/" + Path.GetFileNameWithoutExtension(modelFilename) + "_" + soundType + "_" + soundFileDataID + ".ogg");
                         }
                     }
                 }
@@ -133,7 +133,7 @@ namespace WoWNamingLib.Namers
                     {
                         if (Namer.NeedsName((int)soundFileDataID))
                         {
-                            NewFileManager.AddNewFile(soundFileDataID, "Sound/Creature/" + Path.GetFileNameWithoutExtension(modelFilename) + "/" + Path.GetFileNameWithoutExtension(modelFilename) + "_fidget" + creatureSoundFidget["Index"].ToString() + "_" + soundFileDataID + ".ogg");
+                            NameSoundFile(soundFileDataID, "Sound/Creature/" + Path.GetFileNameWithoutExtension(modelFilename) + "/" + Path.GetFileNameWithoutExtension(modelFilename) + "_fidget" + creatureSoundFidget["Index"].ToString() + "_" + soundFileDataID + ".ogg");
                         }
                     }
                 }
@@ -163,7 +163,7 @@ namespace WoWNamingLib.Namers
                     {
                         if (Namer.NeedsName((int)soundFileDataID))
                         {
-                            NewFileManager.AddNewFile(soundFileDataID, "Sound/UI/" + uiSoundName + "_" + uiCounter++ + "_" + soundFileDataID + ".ogg");
+                            NameSoundFile(soundFileDataID, "Sound/UI/" + uiSoundName + "_" + uiCounter++ + "_" + soundFileDataID + ".ogg");
                         }
                     }
                 }
@@ -418,7 +418,7 @@ namespace WoWNamingLib.Namers
                                                 if (Namer.IDToNameLookup.TryGetValue((int)mountFDID, out var mountFilename))
                                                 {
                                                     var animName = stateName.Replace("Anim", "").Replace("Movement", "").Replace("Transport", "").Replace(" ", "").Replace("-", "");
-                                                    NewFileManager.AddNewFile(soundFDID, "sound/creature/" + Path.GetFileNameWithoutExtension(mountFilename) + "/" + Path.GetFileNameWithoutExtension(mountFilename) + "_" + animName.ToLower() + "_" + soundFDID + ".ogg");
+                                                    NameSoundFile(soundFDID, "sound/creature/" + Path.GetFileNameWithoutExtension(mountFilename) + "/" + Path.GetFileNameWithoutExtension(mountFilename) + "_" + animName.ToLower() + "_" + soundFDID + ".ogg");
                                                 }
                                                 else
                                                 {
@@ -429,7 +429,7 @@ namespace WoWNamingLib.Namers
                                             {
                                                 if (Namer.IDToNameLookup.TryGetValue((int)mountFDID, out var mountFilename))
                                                 {
-                                                    NewFileManager.AddNewFile(soundFDID, "sound/creature/" + Path.GetFileNameWithoutExtension(mountFilename) + "/" + Path.GetFileNameWithoutExtension(mountFilename) + "_unknown_" + soundFDID + ".ogg");
+                                                    NameSoundFile(soundFDID, "sound/creature/" + Path.GetFileNameWithoutExtension(mountFilename) + "/" + Path.GetFileNameWithoutExtension(mountFilename) + "_unknown_" + soundFDID + ".ogg");
                                                 }
                                                 else
                                                 {
@@ -538,7 +538,7 @@ namespace WoWNamingLib.Namers
 
                                         if (Namer.IDToNameLookup.TryGetValue((int)mountFDID, out var mountFilename))
                                         {
-                                            NewFileManager.AddNewFile(soundKitFDID, "sound/creature/" + Path.GetFileNameWithoutExtension(mountFilename) + "/" + Path.GetFileNameWithoutExtension(mountFilename) + "_" + castTime + "_" + soundLoop + "_" + soundKitFDID + ".ogg");
+                                            NameSoundFile(soundKitFDID, "sound/creature/" + Path.GetFileNameWithoutExtension(mountFilename) + "/" + Path.GetFileNameWithoutExtension(mountFilename) + "_" + castTime + "_" + soundLoop + "_" + soundKitFDID + ".ogg");
                                         }
                                         else
                                         {
@@ -608,7 +608,7 @@ namespace WoWNamingLib.Namers
                             {
                                 if (Namer.NeedsName((int)soundFile))
                                 {
-                                    NewFileManager.AddNewFile(soundFile, "sound/ambience/zoneambience/amb_" + zoneName + "_day_" + soundFile + ".ogg");
+                                    NameSoundFile(soundFile, "sound/ambience/zoneambience/amb_" + zoneName + "_day_" + soundFile + ".ogg");
                                 }
                             }
                         }
@@ -619,7 +619,7 @@ namespace WoWNamingLib.Namers
                             {
                                 if (Namer.NeedsName((int)soundFile))
                                 {
-                                    NewFileManager.AddNewFile(soundFile, "sound/ambience/zoneambience/amb_" + zoneName + "_night_" + soundFile + ".ogg");
+                                    NameSoundFile(soundFile, "sound/ambience/zoneambience/amb_" + zoneName + "_night_" + soundFile + ".ogg");
                                 }
                             }
                         }
@@ -630,7 +630,7 @@ namespace WoWNamingLib.Namers
                             {
                                 if (Namer.NeedsName((int)soundFile))
                                 {
-                                    NewFileManager.AddNewFile(soundFile, "sound/ambience/zoneambience/amb_" + zoneName + "_" + soundFile + ".ogg");
+                                    NameSoundFile(soundFile, "sound/ambience/zoneambience/amb_" + zoneName + "_" + soundFile + ".ogg");
                                 }
                             }
                         }
@@ -641,7 +641,7 @@ namespace WoWNamingLib.Namers
                             {
                                 if (Namer.NeedsName((int)soundFile))
                                 {
-                                    NewFileManager.AddNewFile(soundFile, "sound/ambience/zoneambience/amb_" + zoneName + "_" + soundFile + ".ogg");
+                                    NameSoundFile(soundFile, "sound/ambience/zoneambience/amb_" + zoneName + "_" + soundFile + ".ogg");
                                 }
                             }
                         }
@@ -699,7 +699,7 @@ namespace WoWNamingLib.Namers
                                 break;
                         }
 
-                        NewFileManager.AddNewFile(soundFileDataID, "sound/creature/" + Path.GetFileNameWithoutExtension(modelFilename) + "/" + Path.GetFileNameWithoutExtension(modelFilename) + "_" + soundType + "_" + soundFileDataID + ".ogg");
+                        NameSoundFile(soundFileDataID, "sound/creature/" + Path.GetFileNameWithoutExtension(modelFilename) + "/" + Path.GetFileNameWithoutExtension(modelFilename) + "_" + soundType + "_" + soundFileDataID + ".ogg");
                     }
                 }
             }
@@ -718,7 +718,7 @@ namespace WoWNamingLib.Namers
                     if (!Namer.NeedsName((int)soundFileDataID))
                         continue;
 
-                    NewFileManager.AddNewFile(soundFileDataID, "Sound/Emitters/" + emitterName + "_" + soundCounter++ + "_" + soundFileDataID + ".ogg");
+                    NameSoundFile(soundFileDataID, "Sound/Emitters/" + emitterName + "_" + soundCounter++ + "_" + soundFileDataID + ".ogg");
                 }
             }
             #endregion
@@ -839,7 +839,7 @@ namespace WoWNamingLib.Namers
                                 var cleanSpellname = spellName!.Replace(" ", "").Replace("'", "").Replace("-", "").Replace("[", "").Replace("]", "").Replace("(", "").Replace(")", "").Replace(":", "").Replace(";", "").Replace("DNT", "").Replace("&", "").Replace("+", "").Replace("<", "").Replace(">", "").Replace("!", "");
 
                                 var filename = "Sound/Spell/" + cleanSpellname + "_" + castTime + "_" + soundLoop + "_" + soundKitFDID + ".ogg";
-                                NewFileManager.AddNewFile(soundKitFDID, filename);
+                                NameSoundFile(soundKitFDID, filename);
                             }
                         }
                     }
@@ -887,7 +887,7 @@ namespace WoWNamingLib.Namers
                                         var cleanSpellname = spellName!.Replace(" ", "").Replace("'", "").Replace("-", "").Replace("[", "").Replace("]", "").Replace("(", "").Replace(")", "").Replace(":", "").Replace(";", "").Replace("DNT", "").Replace("&", "").Replace("+", "").Replace("<", "").Replace(">", "").Replace("!", "");
 
                                         var filename = "Sound/Spell/RTPC/" + cleanSpellname + "_" + soundFile + ".ogg";
-                                        NewFileManager.AddNewFile(soundFile, filename);
+                                        NameSoundFile(soundFile, filename);
                                     }
                                     else
                                     {
@@ -975,7 +975,7 @@ namespace WoWNamingLib.Namers
                                 }
 
                                 if (CASCManager.FileExists(soundFileDataID))
-                                    NewFileManager.AddNewFile(soundFileDataID, newName, true);
+                                    NameSoundFile(soundFileDataID, newName, true);
                             }
                         }
                     }
@@ -987,6 +987,19 @@ namespace WoWNamingLib.Namers
                 Console.WriteLine("Error during SoundKitName naming: " + e.Message);
             }
             #endregion
+        }
+
+        public static void NameSoundFile(int fdid, string filename, bool updateIfExists = false, bool forceUpdate = false)
+        {
+            var existingFileType = Namer.GetTypeForFDID(fdid);
+            var newFileType = Path.GetExtension(filename).ToLower().Replace(".", "");
+            if(existingFileType != "unk" && existingFileType != newFileType)
+            {
+                Console.WriteLine("WARNING: FileDataID " + fdid + " (" + filename + ") has existing type " + existingFileType + " but new type is " + newFileType + ", forcing rename");
+                filename = Path.ChangeExtension(filename, existingFileType);
+            }
+
+            NewFileManager.AddNewFile(fdid, filename, updateIfExists, forceUpdate);
         }
 
         public static string CSDColToSoundType(string colName)

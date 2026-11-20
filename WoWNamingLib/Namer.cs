@@ -32,6 +32,7 @@ namespace WoWNamingLib
         public static Func<int, uint> GetAddedInPatch = (int fileDataID) => { return 0; };
         public static Func<int, string, bool> SetCreatureNameForFDID = (int fileDataID, string name) => { return false; };
         public static Func<int, string> GetCreatureNameByDisplayID = (int displayID) => { return ""; };
+        public static Func<int, string> GetTypeForFDID = (int fileDataID) => { return "unk"; };
 
         public static void SetTACT(ref BuildInstance instance, ref List<int> availableFDIDs)
         {
@@ -69,6 +70,11 @@ namespace WoWNamingLib
         public static void SetGetCreatureNameByDisplayIDFunction(Func<int, string> function)
         {
             GetCreatureNameByDisplayID = function;
+        }
+
+        public static void SetGetTypeForFDIDFunction(Func<int, string> function)
+        {
+            GetTypeForFDID = function;
         }
 
         public static void AddNewFile(uint fileDataID, string filename, bool updateIfExists = false, bool forceUpdate = false)
