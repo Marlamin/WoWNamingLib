@@ -17,6 +17,7 @@ namespace WoWNamingLib.Namers
 
                 var contenthash = Convert.ToHexStringLower(idToHash.Value);
 
+                /*
                 if (Namer.NeedsName(idToHash.Key))
                 {
                     var isRangeMapped = false;
@@ -35,6 +36,7 @@ namespace WoWNamingLib.Namers
                     if (contenthash.Equals("ef3ae8b80605064fadc0515b10c82ef2", StringComparison.Ordinal) && !isRangeMapped)
                         NewFileManager.AddNewFile(idToHash.Key, "unkmaps/minimaps/" + idToHash.Key + ".blp", true, true);
                 }
+                */
 
                 // Black/empty textures
                 if (contenthash == "8660736128e3cd4e244cfd1f32f205ef" || contenthash == "6168c9a0f30f7e811493dc8c6bc24c9f" || contenthash == "d3f5f62a715c7fa4d9ac22bac27a530e" || contenthash == "8f2b25f293846f617401acc66771b0f5")
