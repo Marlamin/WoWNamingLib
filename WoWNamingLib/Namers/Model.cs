@@ -1318,7 +1318,15 @@ namespace WoWNamingLib.Namers
                             switch (splitModelName[0])
                             {
                                 // DOODADS
+                                // 13.0
+                                case "13ti":
+                                    folder = "World/Expansion12/Doodads/Titan";
+                                    break;
+
                                 // 12.0
+                                case "12cor":
+                                    folder = "World/Expansion11/Doodads/WorldCore";
+                                    break;
                                 case "12ph":
                                     folder = "World/Expansion11/Doodads/PlayerHousing";
                                     break;
