@@ -1324,6 +1324,12 @@ namespace WoWNamingLib.Namers
                                     break;
 
                                 // 12.0
+                                case "12ti":
+                                    folder = "World/Expansion11/Doodads/Titan";
+                                    break;
+                                case "12ds":
+                                    folder = "World/Expansion11/Doodads/Deepskar";
+                                    break;
                                 case "12cor":
                                     folder = "World/Expansion11/Doodads/WorldCore";
                                     break;
