@@ -726,7 +726,12 @@ namespace WoWNamingLib.Namers
             #region Spells
             // Spells
             var spellDB = Namer.LoadDBC("Spell");
-            var spellNameDB = Namer.LoadDBC("SpellName");
+            IDBCDStorage spellNameDB;
+
+            if (!CASCManager.FileExists(1990283))
+                spellNameDB = Namer.LoadDBC("Spell");
+            else
+                spellNameDB = Namer.LoadDBC("SpellName");
 
             foreach (var spellRow in spellDB.Values)
             {

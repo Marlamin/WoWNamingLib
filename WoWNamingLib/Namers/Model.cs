@@ -242,9 +242,15 @@ namespace WoWNamingLib.Namers
                 }
             }
 
-            var spellNameDB = Namer.LoadDBC("SpellName");
+            IDBCDStorage spellNameDB;
+
+            if (!CASCManager.FileExists(1990283))
+                spellNameDB = Namer.LoadDBC("Spell");
+            else
+                spellNameDB = Namer.LoadDBC("SpellName");
+
             if (!spellNameDB.AvailableColumns.Contains("ID") || !spellNameDB.AvailableColumns.Contains("Name_lang"))
-                throw new Exception("SpellName DB2 does not contain ID or Name_lang columns");
+                throw new Exception("SpellName/Spell DB2 does not contain ID or Name_lang columns");
 
             var spellToSpellName = new Dictionary<uint, string>();
             foreach (var spellNameEntry in spellNameDB.Values)

@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using DBCD;
+using System.Text;
 using WoWNamingLib.Services;
 
 namespace WoWNamingLib.Namers
@@ -259,7 +260,13 @@ namespace WoWNamingLib.Namers
                         }
                     }
 
-                    var spellNameDB = Namer.LoadDBC("SpellName");
+                    IDBCDStorage spellNameDB;
+
+                    if (!CASCManager.FileExists(1990283))
+                        spellNameDB = Namer.LoadDBC("Spell");
+                    else
+                        spellNameDB = Namer.LoadDBC("SpellName");
+
                     var spellMiscDB = Namer.LoadDBC("SpellMisc");
                     foreach (var spellMiscRow in spellMiscDB.Values)
                     {
