@@ -64,57 +64,36 @@ namespace WoWNamingLib.Services
 
             filename = filename.Replace("\\", "/");
 
-            var newLookup = Hasher.ComputeHash(filename);
-
-            // Retrieve lookup from lookup.csv.
-            if (CASCManager.LookupMap.TryGetValue(fileDataID, out var cachedLookup))
+            // Retrieve lookup
+            ulong cachedLookup = 0;
+            ulong newLookup = 0;
+            if (CASCManager.TryGetHashByFileDataID(fileDataID, out cachedLookup) || CASCManager.LookupMap.TryGetValue(fileDataID, out cachedLookup))
             {
-                if (newLookup != cachedLookup)
+                newLookup = Hasher.ComputeHash(filename);
+                if (cachedLookup != newLookup)
                 {
                     if (!filename.Contains(fileDataID.ToString()))
-                    {
-                        Console.WriteLine("Incoming filename " + filename + " for FDID " + fileDataID + " does not match known lookup " + cachedLookup.ToString("X16") + ", skipping.");
                         return;
-                    }
-                }
-            }
-
-            // Retrieve lookup from CASC.
-            var hashByFDID = CASCManager.GetHashByFileDataID((int)fileDataID).Result;
-            if (hashByFDID != 0)
-            {
-                if (hashByFDID != newLookup)
-                {
-                    if (!filename.Contains(fileDataID.ToString()))
-                    {
-                        Console.WriteLine("Hash mismatch for " + fileDataID + ": " + filename);
-                        return;
-                    }
-                }
-
-                if (cachedLookup != hashByFDID)
-                {
-                    Console.WriteLine("!!! CASC-sourced lookup for file " + fileDataID + " does not match known lookup from listfile repo (" + hashByFDID.ToString("X16") + " != " + cachedLookup.ToString("X16") + " )!");
                 }
             }
 
             if (Namer.IDToNameLookup.TryGetValue(fileDataID, out var currentFileName))
             {
-                var oldHash = Hasher.ComputeHash(currentFileName);
-
                 var caseOnlyFix = currentFileName.Equals(filename, StringComparison.OrdinalIgnoreCase) && !currentFileName.Equals(filename, StringComparison.Ordinal);
                 if (!Namer.AllowCaseRenames && caseOnlyFix)
                     return;
 
-                if (cachedLookup != 0 && cachedLookup != newLookup)
+                if (cachedLookup != 0 && newLookup != 0 && cachedLookup != newLookup)
                     return;
 
                 if (
                     (
-                    (currentFileName.Contains("exp09") && !filename.Contains("exp09")) ||
-                    (currentFileName.Contains("exp10") && !filename.Contains("exp10"))
+                        (currentFileName.Contains("exp09") && !filename.Contains("exp09")) ||
+                        (currentFileName.Contains("exp10") && !filename.Contains("exp10")) ||
+                        (currentFileName.Contains("exp11") && !filename.Contains("exp11")) ||
+                        (currentFileName.Contains("exp12") && !filename.Contains("exp12"))
                     )
-                     || currentFileName.All(char.IsDigit))
+                    || currentFileName.All(char.IsDigit))
                     updateIfExists = true;
 
                 if (updateIfExists)
@@ -151,7 +130,7 @@ namespace WoWNamingLib.Services
                         )
                         {
 
-                            if(filename.Length < currentFileName.Length)
+                            if (filename.Length < currentFileName.Length)
                             {
                                 Console.WriteLine("Skipping " + fileDataID + ", useless placeholder override: " + currentFileName + " => " + filename);
                                 return;

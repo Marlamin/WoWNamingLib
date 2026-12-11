@@ -48,7 +48,30 @@ namespace WoWNamingLib.Services
             }
         }
 
-        public static async Task<ulong> GetHashByFileDataID(int filedataid)
+        public static bool TryGetHashByFileDataID(int filedataid, out ulong hash)
+        {
+            using (var jenkins = new TACTSharp.Jenkins96())
+            {
+                var entries = buildInstance!.Root!.GetEntriesByFDID((uint)filedataid);
+                if (entries.Count == 0)
+                {
+                    hash = 0;
+                    return false;
+                }
+
+                if (entries[0].lookup != 0) {
+                    hash = entries[0].lookup;
+                    return true;
+                }
+                else
+                {
+                    hash = 0;
+                    return false;
+                }
+            }
+        }
+
+        public static ulong GetHashByFileDataID(int filedataid)
         {
             using (var jenkins = new TACTSharp.Jenkins96())
             {
