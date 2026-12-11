@@ -1,4 +1,5 @@
 ﻿using DBCD;
+using System.Collections.Frozen;
 using WoWNamingLib.Services;
 
 namespace WoWNamingLib.Namers
@@ -19,6 +20,214 @@ namespace WoWNamingLib.Namers
         private static string currentModelName = "";
         private static bool spellsLoaded = false;
         private static Lock spellLock = new Lock();
+
+        private static readonly FrozenDictionary<string, string> PrefixMap = new Dictionary<string, string>()
+        {
+            // DOODADS
+            // 13.0
+            ["13fx"] = "Spells",
+            ["13cfx"] = "Spells",
+            ["13gfx"] = "Spells",
+            ["13xp"] = "World/Expansion12/Doodads",
+            ["13du"] = "World/Expansion12/Doodads/Dungeon",
+            ["13ti"] = "World/Expansion12/Doodads/Titan",
+
+            // 12.0
+            ["12xp"] = "World/Expansion11/Doodads",
+            ["12cor"] = "World/Expansion11/Doodads/WorldCore",
+            ["12ti"] = "World/Expansion11/Doodads/Titan",
+            ["12ds"] = "World/Expansion11/Doodads/Deepskar",
+            ["12ph"] = "World/Expansion11/Doodads/PlayerHousing",
+            ["12xp"] = "World/Expansion11/Doodads/Generic",
+            ["12elw"] = "World/Expansion11/Doodads/Elwynn",
+            ["12dur"] = "World/Expansion11/Doodads/Durotar",
+            ["12be"] = "World/Expansion11/Doodads/BloodElf",
+            ["12tr"] = "World/Expansion11/Doodads/Troll",
+            ["12vd"] = "World/Expansion11/Doodads/Void",
+            ["12fn"] = "World/Expansion11/Doodads/Fungarian",
+            ["12pm"] = "World/Expansion11/Doodads/Primitive",
+            ["12ru"] = "World/Expansion11/Doodads/Rutaani",
+            ["12ve"] = "World/Expansion11/Doodads/VoidElf",
+            ["12du"] = "World/Expansion11/Doodads/Dungeon",
+            ["12sn"] = "World/Expansion11/Doodads/Snakoid",
+            ["12zam"] = "World/Expansion11/Doodads/Swamp",
+            ["12fx"] = "Spells",
+            ["12cfx"] = "Spells",
+
+            // 11.0
+            ["11fx"] = "Spells",
+            ["11xp"] = "World/Expansion10/Doodads",
+            ["11we"] = "World/Expansion10/Doodads/WildElves",
+            ["11at"] = "World/Expansion10/Doodads/Arathor",
+            ["11ar"] = "World/Expansion10/Doodads/Arathor",
+            ["11nb"] = "World/Expansion10/Doodads/Nerubian",
+            ["11nrb"] = "World/Expansion10/Doodads/Nerubian",
+            ["11du"] = "World/Expansion10/Doodads/Dungeon",
+            ["11eti"] = "World/Expansion10/Doodads/Earthen",
+            ["11ea"] = "World/Expansion10/Doodads/Earthen",
+            ["11ko"] = "World/Expansion10/Doodads/Kobold",
+            ["11go"] = "World/Expansion10/Doodads/Goblin",
+
+            // 10.0
+            ["10fx"] = "Spells",
+            ["10xp"] = "World/Expansion09/Doodads",
+            ["10hgl"] = "World/Expansion09/Doodads/highlands",
+            ["10pm"] = "World/Expansion09/Doodads/primalist",
+            ["10dg"] = "World/Expansion09/Doodads/dragon",
+            ["10gl"] = "World/Expansion09/Doodads/gnoll",
+            ["10gsl"] = "World/Expansion09/Doodads/grasslands",
+            ["10du"] = "World/Expansion09/Doodads/dungeon",
+            ["10ts"] = "World/Expansion09/Doodads/tuskarr",
+            ["10can"] = "World/Expansion09/Doodads/volcanic",
+            ["10dj"] = "World/Expansion09/Doodads/djaradin",
+            ["10rq"] = "World/Expansion09/Doodads/reliquary",
+            ["10el"] = "World/Expansion09/Doodads/explorersleague",
+            ["10ti"] = "World/Expansion09/Doodads/titan",
+            ["10ct"] = "World/Expansion09/Doodads/centaur",
+            ["10gr"] = "World/Expansion09/Doodads/gorloc",
+            ["10be"] = "World/Expansion09/Doodads/bloodelf",
+            ["10ne"] = "World/Expansion09/Doodads/nightelf",
+            ["10sp"] = "World/Expansion09/Doodads/spider",
+            ["10mp"] = "World/Expansion09/Doodads/molepeople",
+            ["10ed"] = "World/Expansion09/Doodads/emeralddream",
+            ["10oc"] = "World/Expansion09/Doodads/Orc",
+            // 10dks
+
+            // 9.0
+            ["9fx"] = "World/Expansion08/Doodads/fx",
+            ["9xp"] = "World/Expansion08/Doodads",
+            ["9mal"] = "World/Expansion08/Doodads/maldraxxus",
+            ["9cas"] = "World/Expansion08/Doodads/castlezone",
+            ["9mw"] = "World/Expansion08/Doodads/maw",
+            ["9maw"] = "World/Expansion08/Doodads/maw",
+            ["9du"] = "World/Expansion08/Doodads/dungeon",
+            ["9bo"] = "World/Expansion08/Doodads/broker",
+            ["9mxt"] = "World/Expansion08/Doodads/korthia",
+            ["9nc"] = "World/Expansion08/Doodads/necro",
+            ["9hu"] = "World/Expansion08/Doodads/human",
+            ["9ob"] = "World/Expansion08/Doodads/oribos",
+            ["9ori"] = "World/Expansion08/Doodads/oribos",
+            ["9pln"] = "World/Expansion08/Doodads/babylonzone",
+            ["9vm"] = "World/Expansion08/Doodads/vampire",
+            ["9vl"] = "World/Expansion08/Doodads/valkyr",
+            ["9prg"] = "World/Expansion08/Doodads/progenitor",
+            ["9pg"] = "World/Expansion08/Doodads/progenitor",
+            ["9ard"] = "World/Expansion08/Doodads/ardenweald",
+            ["9fa"] = "World/Expansion08/Doodads/fae",
+
+            // 8.0
+            ["8fx"] = "World/Expansion07/Doodads/fx",
+            ["8riv"] = "World/Expansion07/Doodads/riverzone",
+            ["8xp"] = "World/Expansion07/Doodads",
+            ["8bl"] = "World/Expansion07/Doodads/blackempire",
+            ["8nzo"] = "World/Expansion07/Doodads/nzothraid",
+
+            // 7.0
+            ["7vr"] = "World/Expansion06/Doodads/Vrykul",
+            ["7ne"] = "World/Expansion06/Doodads/NightElf",
+            ["7nb"] = "World/Expansion06/Doodads/Nightborn",
+            ["7du"] = "World/Expansion06/Doodads/Dungeon",
+            ["7fx"] = "World/Expansion06/Doodads/fx",
+            ["7hm"] = "World/Expansion06/Doodads/Highmountain",
+            ["7sr"] = "World/Expansion06/Doodads/Suramar",
+            ["7dl"] = "World/Expansion06/Doodads/Dalaran",
+            ["7bs"] = "World/Expansion06/Doodads/BrokenShore",
+            ["7lg"] = "World/Expansion06/Doodads/Legion",
+            ["7fk"] = "World/Expansion06/Doodads/Forsaken",
+            ["7af"] = "World/Expansion06/Doodads/Artifact",
+            ["7sw"] = "World/Expansion06/Doodads/Stormwind",
+            ["7ko"] = "World/Expansion06/Doodads/Kobold",
+            ["7db"] = "World/Expansion06/Doodads/Drogbar",
+            ["7hp"] = "World/Expansion06/Doodads/Harpy",
+            ["7xp"] = "World/Expansion06/Doodads",
+
+            // 6.0
+            ["6fx"] = "World/Expansion05/Doodads/fx",
+            ["6fw"] = "World/Expansion05/Doodads/FrostwindDesert/Doodads",
+            ["6og"] = "World/Expansion05/Doodads/Ogre",
+            ["6ar"] = "World/Expansion05/Doodads/Ashrand",
+            ["6hu"] = "World/Expansion05/Doodads/Human",
+            ["6tj"] = "World/Expansion05/Doodads/TanaanJungle",
+            ["6dr"] = "World/Expansion05/Doodads/Draenei",
+            ["6du"] = "World/Expansion05/Doodads/Dungeon",
+            ["6ak"] = "World/Expansion05/Doodads/Arakkoa",
+            ["6oc"] = "World/Expansion05/Doodads/OrcClans",
+            ["6or"] = "World/Expansion05/Doodads/Orc",
+
+            // GOOBERS
+            ["g"] = "world/goober/",
+
+            // SPELLS
+            ["fx"] = "Spells",
+            ["cfx"] = "Spells",
+
+            // UI
+            ["ui"] = "interface/glues/models",
+
+            // ITEMS
+            ["armor"] = "Item/ObjectComponents/collections",
+            ["mail"] = "Item/ObjectComponents/collections",
+            ["cloth"] = "Item/ObjectComponents/collections",
+            ["leather"] = "Item/ObjectComponents/collections",
+            ["chest"] = "Item/ObjectComponents/collections",
+            ["pant"] = "Item/ObjectComponents/collections",
+            ["plate"] = "Item/ObjectComponents/collections",
+            ["belt"] = "Item/ObjectComponents/collections",
+            ["robe"] = "Item/ObjectComponents/collections",
+            ["feet"] = "Item/ObjectComponents/collections",
+            ["boot"] = "Item/ObjectComponents/collections",
+            ["boots"] = "Item/ObjectComponents/collections",
+            ["glove"] = "Item/ObjectComponents/collections",
+            ["gloves"] = "Item/ObjectComponents/collections",
+            ["crown"] = "Item/ObjectComponents/collections",
+            ["hand"] = "Item/ObjectComponents/collections",
+            ["quiver"] = "Item/ObjectComponents/collections",
+            ["collection"] = "Item/ObjectComponents/collections",
+            ["collections"] = "Item/ObjectComponents/collections",
+            ["flowercrown"] = "Item/ObjectComponents/collections",
+            ["mask"] = "Item/ObjectComponents/collections",
+            ["monocle"] = "Item/ObjectComponents/collections",
+            ["bracelete"] = "Item/ObjectComponents/collections",
+            ["bracelet"] = "Item/ObjectComponents/collections",
+            ["drustmask"] = "Item/ObjectComponents/collections",
+            ["tuskarrboots"] = "Item/ObjectComponents/collections",
+
+            ["cape"] = "Item/ObjectComponents/cape",
+
+            ["helm"] = "Item/ObjectComponents/head",
+            ["helmet"] = "Item/ObjectComponents/head",
+
+            ["lshoulder"] = "Item/ObjectComponents/shoulder",
+            ["rshoulder"] = "Item/ObjectComponents/shoulder",
+            ["shoulder"] = "Item/ObjectComponents/shoulder",
+
+            ["buckler"] = "Item/ObjectComponents/shield",
+            ["shield"] = "Item/ObjectComponents/shield",
+
+            ["buckle"] = "Item/ObjectComponents/waist",
+
+            ["axe"] = "Item/ObjectComponents/weapon",
+            ["bow"] = "Item/ObjectComponents/weapon",
+            ["crossbow"] = "Item/ObjectComponents/weapon",
+            ["glaive"] = "Item/ObjectComponents/weapon",
+            ["firearm"] = "Item/ObjectComponents/weapon",
+            ["knife"] = "Item/ObjectComponents/weapon",
+            ["mace"] = "Item/ObjectComponents/weapon",
+            ["polearm"] = "Item/ObjectComponents/weapon",
+            ["offhand"] = "Item/ObjectComponents/weapon",
+            ["stave"] = "Item/ObjectComponents/weapon",
+            ["staff"] = "Item/ObjectComponents/weapon",
+            ["sword"] = "Item/ObjectComponents/weapon",
+            ["thrown"] = "Item/ObjectComponents/weapon",
+            ["hammer"] = "Item/ObjectComponents/weapon",
+            ["spear"] = "Item/ObjectComponents/weapon",
+            ["wand"] = "Item/ObjectComponents/weapon",
+            ["misc"] = "Item/ObjectComponents/weapon",
+            ["enchanting"] = "Item/ObjectComponents/weapon",
+
+            ["arrow"] = "Item/ObjectComponents/ammo",
+            ["bullet"] = "Item/ObjectComponents/ammo",
+        }.ToFrozenDictionary();
 
         private static string GetCFDSuffixedName(DBCDRow cfdRow, Dictionary<uint, string> racePrefix, string modelName)
         {
@@ -894,6 +1103,100 @@ namespace WoWNamingLib.Namers
                 Console.WriteLine("Can't load Creature DBs for model naming: " + e.Message);
             }
 
+            //try
+            //{
+            //    var mountDB = Namer.LoadDBC("Mount");
+            //    if (!mountDB.AvailableColumns.Contains("SourceSpellID"))
+            //        throw new Exception("Mount is missing a required column");
+
+            //    var mountXDisplayDB = Namer.LoadDBC("MountXDisplay");
+            //    if(!mountXDisplayDB.AvailableColumns.Contains("MountID") || !mountXDisplayDB.AvailableColumns.Contains("CreatureDisplayInfoID"))
+            //        throw new Exception("MountXDisplay is missing a required column");
+
+            //    var creatureDisplayInfoDB = Namer.LoadDBC("CreatureDisplayInfo");
+            //    if (!creatureDisplayInfoDB.AvailableColumns.Contains("ID") || !creatureDisplayInfoDB.AvailableColumns.Contains("ModelID"))
+            //        throw new Exception("CreatureDisplayInfo is missing a required column");
+
+            //    var spellMiscDB = Namer.LoadDBC("SpellMisc");
+            //    if (!spellMiscDB.AvailableColumns.Contains("SpellIconFileDataID"))
+            //        throw new Exception("SpellMisc is missing a required column");
+
+            //    var spellIconMap = new Dictionary<uint, uint>();
+            //    foreach(var spellMiscRow in spellMiscDB.Values)
+            //    {
+            //        var spellID = uint.Parse(spellMiscRow["ID"].ToString()!);
+            //        var spellIconFDID = uint.Parse(spellMiscRow["SpellIconFileDataID"].ToString()!);
+            //        if (spellIconFDID != 0)
+            //            spellIconMap.Add(spellID, spellIconFDID);
+            //    }
+
+            //    foreach (var mountRow in mountDB.Values)
+            //    {
+            //        var mountSpellID = uint.Parse(mountRow["SourceSpellID"].ToString()!);
+            //        var mountID = uint.Parse(mountRow["ID"].ToString()!);
+
+            //        // check if spell icon is named first
+            //        if (!spellIconMap.TryGetValue(mountSpellID, out var spellIconFDID))
+            //            continue;
+
+            //        var cleanedName = "";
+            //        if(!Namer.placeholderNames.Contains((int)spellIconFDID) && Namer.IDToNameLookup.TryGetValue((int)spellIconFDID, out var spellIconFilename))
+            //        {
+            //            var basename = Path.GetFileNameWithoutExtension(spellIconFilename);
+            //            if (basename.StartsWith("INV_", StringComparison.OrdinalIgnoreCase))
+            //                basename = basename.Substring(4);
+
+            //            if(basename.Contains('_'))
+            //            {
+            //                var parts = basename.Split('_');
+            //                if (parts.Length > 1)
+            //                    cleanedName = parts[0];
+            //            }
+            //            else
+            //            {
+            //                cleanedName = basename;
+            //            }
+            //        }
+
+            //        if (string.IsNullOrEmpty(cleanedName) && cleanedName != "UI" && !int.TryParse(cleanedName, out _))
+            //            continue;
+
+            //        uint creatureDisplayInfoID = 0;
+            //        foreach (var mountXDisplayRow in mountXDisplayDB.Values)
+            //        {
+            //            if(uint.Parse(mountXDisplayRow["MountID"].ToString()!) != mountID)
+            //                continue;
+
+            //            creatureDisplayInfoID = uint.Parse(mountXDisplayRow["CreatureDisplayInfoID"].ToString()!);
+            //            break;
+            //        }
+
+            //        if(creatureDisplayInfoID == 0)
+            //            continue;
+
+            //        if (!creatureDisplayInfoDB.TryGetValue((int)creatureDisplayInfoID, out var mountCDIRow))
+            //            continue;
+
+            //        var mountModelID = uint.Parse(mountCDIRow["ModelID"].ToString()!);
+            //        if (!cmdToFDID.TryGetValue(mountModelID, out var mountModelFDID))
+            //            continue;
+
+            //        if(Namer.NeedsName((int)mountModelFDID))
+            //        {
+            //            fdidToCreatureName[mountModelFDID] = [cleanedName];
+            //            Console.WriteLine("Added mount name for " + mountModelFDID + ": " + cleanedName);
+            //        }
+            //        else
+            //        {
+            //            Console.WriteLine("Mount model " + mountModelFDID + " does not need a new name, skipping: " + cleanedName);
+            //        }
+            //    }
+            //}
+            //catch (Exception e)
+            //{
+            //    Console.WriteLine("Can't load Mount/SpellMisc DBs for model naming: " + e.Message);
+            //}
+
             var groundEffectDoodadFDIDs = new HashSet<uint>();
             try
             {
@@ -1302,7 +1605,6 @@ namespace WoWNamingLib.Namers
                             )
                         {
                             // Time to figure out a name!
-
                             if (Namer.placeholderNames.Contains((int)fdid))
                                 overrideName = true;
 
@@ -1317,425 +1619,17 @@ namespace WoWNamingLib.Namers
                                 splitModelName = currentModelName.ToLower().Split('_');
                             }
 
-                            switch (splitModelName[0])
+                            if (PrefixMap.TryGetValue(splitModelName[0], out var prefixFolder))
+                                folder = prefixFolder;
+                            else
                             {
-                                // DOODADS
-                                // 13.0
-                                case "13ti":
-                                    folder = "World/Expansion12/Doodads/Titan";
-                                    break;
+                                if (!unkPrefixes.TryGetValue(splitModelName[0], out int prefixCount))
+                                    unkPrefixes.Add(splitModelName[0], 1);
+                                else
+                                    unkPrefixes[splitModelName[0]] = ++prefixCount;
 
-                                // 12.0
-                                case "12ti":
-                                    folder = "World/Expansion11/Doodads/Titan";
-                                    break;
-                                case "12ds":
-                                    folder = "World/Expansion11/Doodads/Deepskar";
-                                    break;
-                                case "12cor":
-                                    folder = "World/Expansion11/Doodads/WorldCore";
-                                    break;
-                                case "12ph":
-                                    folder = "World/Expansion11/Doodads/PlayerHousing";
-                                    break;
-                                case "12xp":
-                                    folder = "World/Expansion11/Doodads/Generic";
-                                    break;
-                                case "12elw":
-                                    folder = "World/Expansion11/Doodads/Elwynn";
-                                    break;
-                                case "12dur":
-                                    folder = "World/Expansion11/Doodads/Durotar";
-                                    break;
-                                case "12be":
-                                    folder = "World/Expansion11/Doodads/BloodElf";
-                                    break;
-                                case "12tr":
-                                    folder = "World/Expansion11/Doodads/Troll";
-                                    break;
-                                case "12vd":
-                                    folder = "World/Expansion11/Doodads/Void";
-                                    break;
-                                case "12fn":
-                                    folder = "World/Expansion11/Doodads/Fungarian";
-                                    break;
-                                case "12pm":
-                                    folder = "World/Expansion11/Doodads/Primitive";
-                                    break;
-                                case "12ru":
-                                    folder = "World/Expansion11/Doodads/Rutaani";
-                                    break;
-                                case "12ve":
-                                    folder = "World/Expansion11/Doodads/VoidElf";
-                                    break;
-                                case "12du":
-                                    folder = "World/Expansion11/Doodads/Dungeon";
-                                    break;
-                                case "12sn":
-                                    folder = "World/Expansion11/Doodads/Snakoid";
-                                    break;
-                                case "12zam":
-                                    folder = "World/Expansion11/Doodads/Swamp";
-                                    break;
-
-                                // 11.0
-                                case "11we":
-                                    folder = "World/Expansion10/Doodads/WildElves";
-                                    break;
-                                case "11fx":
-                                    folder = "spells";
-                                    break;
-                                case "11at":
-                                case "11ar":
-                                    folder = "World/Expansion10/Doodads/Arathor";
-                                    break;
-                                case "11nb":
-                                case "11nrb":
-                                    folder = "World/Expansion10/Doodads/Nerubian";
-                                    break;
-                                case "11xp":
-                                    folder = "World/Expansion10/Doodads";
-                                    break;
-                                case "11du":
-                                    folder = "World/Expansion10/Doodads/Dungeon";
-                                    break;
-                                case "11eti":
-                                case "11ea":
-                                    folder = "World/Expansion10/Doodads/Earthen";
-                                    break;
-                                case "11ko":
-                                    folder = "World/Expansion10/Doodads/Kobold";
-                                    break;
-                                case "11go":
-                                    folder = "World/Expansion10/Doodads/Goblin";
-                                    break;
-
-                                // 10.0
-                                case "10xp":
-                                    folder = "World/Expansion09/Doodads";
-                                    break;
-                                case "10hgl":
-                                    folder = "World/Expansion09/Doodads/highlands";
-                                    break;
-                                case "10pm":
-                                    folder = "World/Expansion09/Doodads/primalist";
-                                    break;
-                                case "10dg":
-                                    folder = "World/Expansion09/Doodads/dragon";
-                                    break;
-                                case "10gl":
-                                    folder = "World/Expansion09/Doodads/gnoll";
-                                    break;
-                                case "10fx":
-                                    folder = "spells";
-                                    break;
-                                case "10gsl":
-                                    folder = "World/Expansion09/Doodads/grasslands";
-                                    break;
-                                case "10du":
-                                    folder = "World/Expansion09/Doodads/dungeon";
-                                    break;
-                                case "10ts":
-                                    folder = "World/Expansion09/Doodads/tuskarr";
-                                    break;
-                                case "10can":
-                                    folder = "World/Expansion09/Doodads/volcanic";
-                                    break;
-                                case "10dj":
-                                    folder = "World/Expansion09/Doodads/djaradin";
-                                    break;
-                                case "10rq":
-                                    folder = "World/Expansion09/Doodads/reliquary";
-                                    break;
-                                case "10el":
-                                    folder = "World/Expansion09/Doodads/explorersleague";
-                                    break;
-                                case "10ti":
-                                    folder = "World/Expansion09/Doodads/titan";
-                                    break;
-                                case "10ct":
-                                    folder = "World/Expansion09/Doodads/centaur";
-                                    break;
-                                case "10gr":
-                                    folder = "World/Expansion09/Doodads/gorloc";
-                                    break;
-                                case "10be":
-                                    folder = "World/Expansion09/Doodads/bloodelf";
-                                    break;
-                                case "10ne":
-                                    folder = "World/Expansion09/Doodads/nightelf";
-                                    break;
-                                case "10sp":
-                                    folder = "World/Expansion09/Doodads/spider";
-                                    break;
-                                case "10mp":
-                                    folder = "World/Expansion09/Doodads/molepeople";
-                                    break;
-                                case "10ed":
-                                    folder = "World/Expansion09/Doodads/emeralddream";
-                                    break;
-                                case "10oc":
-                                    folder = "World/Expansion09/Doodads/Orc";
-                                    break;
-                                //10dks
-
-                                // 9.0
-                                case "9fx":
-                                    folder = "World/Expansion08/Doodads/fx";
-                                    break;
-                                case "9xp":
-                                    folder = "World/Expansion08/Doodads";
-                                    break;
-                                case "9mal":
-                                    folder = "World/Expansion08/Doodads/maldraxxus";
-                                    break;
-                                case "9cas":
-                                    folder = "World/Expansion08/Doodads/castlezone";
-                                    break;
-                                case "9mw":
-                                case "9maw":
-                                    folder = "World/Expansion08/Doodads/maw";
-                                    break;
-                                case "9du":
-                                    folder = "World/Expansion08/Doodads/dungeon";
-                                    break;
-                                case "9bo":
-                                    folder = "World/Expansion08/Doodads/broker";
-                                    break;
-                                case "9mxt":
-                                    folder = "World/Expansion08/Doodads/korthia";
-                                    break;
-                                case "9nc":
-                                    folder = "World/Expansion08/Doodads/necro";
-                                    break;
-                                case "9hu":
-                                    folder = "World/Expansion08/Doodads/human";
-                                    break;
-                                case "9ob":
-                                case "9ori":
-                                    folder = "World/Expansion08/Doodads/oribos";
-                                    break;
-                                case "9pln":
-                                    folder = "World/Expansion08/Doodads/babylonzone";
-                                    break;
-                                case "9vm":
-                                    folder = "World/Expansion08/Doodads/vampire";
-                                    break;
-                                case "9vl":
-                                    folder = "World/Expansion08/Doodads/valkyr";
-                                    break;
-                                case "9prg":
-                                case "9pg":
-                                    folder = "World/Expansion08/Doodads/progenitor";
-                                    break;
-                                case "9ard":
-                                    folder = "World/Expansion08/Doodads/ardenweald";
-                                    break;
-                                case "9fa":
-                                    folder = "World/Expansion08/Doodads/fae";
-                                    break;
-
-                                // 8.0
-                                case "8fx":
-                                    folder = "World/Expansion07/Doodads/fx";
-                                    break;
-                                case "8riv":
-                                    folder = "World/Expansion07/Doodads/riverzone";
-                                    break;
-                                case "8xp":
-                                    folder = "World/Expansion07/Doodads";
-                                    break;
-                                case "8bl":
-                                    folder = "World/Expansion07/Doodads/blackempire";
-                                    break;
-                                case "8nzo":
-                                    folder = "World/Expansion07/Doodads/nzothraid";
-                                    break;
-                                case "8tr":
-                                    // TODO
-                                    break;
-
-                                // 7.0
-                                case "7vr":
-                                    folder = "World/Expansion06/Doodads/Vrykul";
-                                    break;
-                                case "7ne":
-                                    folder = "World/Expansion06/Doodads/NightElf";
-                                    break;
-                                case "7nb":
-                                    folder = "World/Expansion06/Doodads/Nightborn";
-                                    break;
-                                case "7du":
-                                    folder = "World/Expansion06/Doodads/Dungeon";
-                                    break;
-                                case "7fx":
-                                    folder = "World/Expansion06/Doodads/fx";
-                                    break;
-                                case "7hm":
-                                    folder = "World/Expansion06/Doodads/Highmountain";
-                                    break;
-                                case "7sr":
-                                    folder = "World/Expansion06/Doodads/Suramar";
-                                    break;
-                                case "7dl":
-                                    folder = "World/Expansion06/Doodads/Dalaran";
-                                    break;
-                                case "7bs":
-                                    folder = "World/Expansion06/Doodads/BrokenShore";
-                                    break;
-                                case "7lg":
-                                    folder = "World/Expansion06/Doodads/Legion";
-                                    break;
-                                case "7fk":
-                                    folder = "World/Expansion06/Doodads/Forsaken";
-                                    break;
-                                case "7af":
-                                    folder = "World/Expansion06/Doodads/Artifact";
-                                    break;
-                                case "7sw":
-                                    folder = "World/Expansion06/Doodads/Stormwind";
-                                    break;
-                                case "7xp":
-                                    folder = "World/Expansion06/Doodads";
-                                    break;
-
-                                // 6.0
-                                case "6fx":
-                                    folder = "World/Expansion05/Doodads/fx";
-                                    break;
-                                case "6fw":
-                                    folder = "World/Expansion05/Doodads/FrostwindDesert/Doodads";
-                                    break;
-                                case "6og":
-                                    folder = "World/Expansion05/Doodads/Ogre";
-                                    break;
-                                case "6ar":
-                                    folder = "World/Expansion05/Doodads/Ashrand";
-                                    break;
-                                case "6hu":
-                                    folder = "World/Expansion05/Doodads/Human";
-                                    break;
-                                case "6tj":
-                                    folder = "World/Expansion05/Doodads/TanaanJungle";
-                                    break;
-                                case "6dr":
-                                    folder = "World/Expansion05/Doodads/Draenei";
-                                    break;
-                                case "6du":
-                                    folder = "World/Expansion05/Doodads/Dungeon";
-                                    break;
-                                case "6ak":
-                                    folder = "World/Expansion05/Doodads/Arakkoa";
-                                    break;
-                                case "6oc":
-                                    folder = "World/Expansion05/Doodads/OrcClans";
-                                    break;
-                                case "6or":
-                                    folder = "World/Expansion05/Doodads/Orc";
-                                    break;
-
-                                // GOOBERS
-                                case "g":
-                                    folder = "world/goober/";
-                                    break;
-
-                                // SPELLS
-                                case "fx":
-                                case "cfx":
-                                    folder = "spells";
-                                    break;
-
-                                // UI
-                                case "ui":
-                                    folder = "interface/glues/models";
-                                    break;
-
-                                // ITEMS
-                                case "armor":
-                                case "mail":
-                                case "cloth":
-                                case "leather":
-                                case "chest":
-                                case "pant":
-                                case "plate":
-                                case "belt":
-                                case "robe":
-                                case "feet":
-                                case "boot":
-                                case "boots":
-                                case "glove":
-                                case "gloves":
-                                case "crown":
-                                case "hand":
-                                case "quiver":
-                                case "collection":
-                                case "collections":
-                                case "flowercrown":
-                                case "mask":
-                                case "monocle":
-                                case "bracelete":
-                                case "bracelet":
-                                case "drustmask":
-                                case "tuskarrboots":
-                                    folder = "Item/ObjectComponents/collections";
-                                    break;
-                                case "cape":
-                                    folder = "Item/ObjectComponents/cape";
-                                    break;
-                                case "helm":
-                                case "helmet":
-                                    folder = "Item/ObjectComponents/head";
-                                    break;
-                                case "lshoulder":
-                                case "rshoulder":
-                                case "shoulder":
-                                    folder = "Item/ObjectComponents/shoulder";
-                                    break;
-                                case "buckler":
-                                case "shield":
-                                    folder = "Item/ObjectComponents/shield";
-                                    break;
-                                case "buckle":
-                                    folder = "Item/ObjectComponents/waist";
-                                    break;
-                                case "axe":
-                                case "bow":
-                                case "crossbow":
-                                case "glaive":
-                                case "firearm":
-                                case "knife":
-                                case "mace":
-                                case "polearm":
-                                case "offhand":
-                                case "stave":
-                                case "staff":
-                                case "sword":
-                                case "thrown":
-                                case "hammer":
-                                case "spear":
-                                case "wand":
-                                case "misc":
-                                case "enchanting":
-                                    folder = "Item/ObjectComponents/weapon";
-                                    break;
-                                case "arrow":
-                                case "bullet":
-                                    folder = "Item/ObjectComponents/ammo";
-                                    break;
-                                default:
-                                    if (!unkPrefixes.TryGetValue(splitModelName[0], out int prefixCount))
-                                    {
-                                        unkPrefixes.Add(splitModelName[0], 1);
-                                    }
-                                    else
-                                    {
-                                        unkPrefixes[splitModelName[0]] = ++prefixCount;
-                                    }
-                                    if (!int.TryParse(splitModelName[0], out _))
-                                    {
-                                        Console.WriteLine("Unknown prefix: " + splitModelName[0] + " for name " + m2.name);
-                                    }
-                                    break;
+                                if (!int.TryParse(splitModelName[0], out _))
+                                    Console.WriteLine("Unknown prefix: " + splitModelName[0] + " for name " + m2.name);
                             }
 
                             // Override to nodxt/detail if ground effect doodad
