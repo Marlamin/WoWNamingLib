@@ -2202,7 +2202,7 @@ namespace WoWNamingLib.Namers
                             }
                             model.recursiveParticleModelFileIDs = rpids;
                             break;
-                        case 'G' << 0 | 'P' << 8 | 'I' << 16 | 'D' << 2: // Geometry particle file IDs
+                        case 'G' << 0 | 'P' << 8 | 'I' << 16 | 'D' << 24: // Geometry particle file IDs
                             var gpids = new uint[chunkSize / 4];
                             for (var t = 0; t < chunkSize / 4; t++)
                             {
