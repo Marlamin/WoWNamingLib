@@ -14,7 +14,7 @@ namespace WoWNamingLib.Namers
 
         public static Dictionary<uint, List<SpellEntry>> spellNames = [];
         public static Dictionary<uint, string> spellNamesClean = [];
-        private static List<uint> spellFDIDs = [];
+        private static HashSet<uint> spellFDIDs = [];
         private static uint fileDataID;
         private static string currentModelName = "";
         private static bool spellsLoaded = false;
@@ -53,7 +53,6 @@ namespace WoWNamingLib.Namers
                 return "";
             }
         }
-
         public static void LoadSpellMap()
         {
             spellLock.Enter();
@@ -376,24 +375,22 @@ namespace WoWNamingLib.Namers
             if (!spellClassOptionDB.AvailableColumns.Contains("SpellID") || !spellClassOptionDB.AvailableColumns.Contains("SpellClassSet"))
                 throw new Exception("SpellClassOptions DB2 does not contain SpellID or SpellClassSet columns");
 
-            var classSpells = new List<uint>();
+            var classSpells = new HashSet<uint>();
             foreach (var scoEntry in spellClassOptionDB.Values)
             {
                 var spellID = uint.Parse(scoEntry["SpellID"].ToString()!);
-                if (!classSpells.Contains(spellID))
-                    classSpells.Add(spellID);
+                classSpells.Add(spellID);
             }
 
             var journalEncounterSectionDB = Namer.LoadDBC("JournalEncounterSection");
             if (!journalEncounterSectionDB.AvailableColumns.Contains("SpellID") || !journalEncounterSectionDB.AvailableColumns.Contains("JournalEncounterID"))
                 throw new Exception("JournalEncounterSection DB2 does not contain SpellID or JournalEncounterID columns");
 
-            var encounterSpells = new List<uint>();
+            var encounterSpells = new HashSet<uint>();
             foreach (var jesEntry in journalEncounterSectionDB.Values)
             {
                 var spellID = uint.Parse(jesEntry["SpellID"].ToString()!);
-                if (!encounterSpells.Contains(spellID))
-                    encounterSpells.Add(spellID);
+                encounterSpells.Add(spellID);
             }
 
             var spellModelNames = new Dictionary<uint, SpellEntry>();
@@ -449,6 +446,8 @@ namespace WoWNamingLib.Namers
             var journalEncounterDB = Namer.LoadDBC("JournalEncounter");
             if (!journalInstanceDB.AvailableColumns.Contains("ID") || !journalInstanceDB.AvailableColumns.Contains("Name_lang"))
                 throw new Exception("JournalInstance DB2 does not contain ID or Name_lang columns");
+
+            var usedSpellNames = new HashSet<string>(Namer.IDToNameLookup.Values.Where(x => x.StartsWith("Spells/", StringComparison.OrdinalIgnoreCase)));
 
             foreach (var spellModelName in spellModelNames)
             {
@@ -731,9 +730,10 @@ namespace WoWNamingLib.Namers
 
                 while (!nameSaved)
                 {
-                    if (!spellNamesClean.ContainsValue(calculatedName) && !Namer.IDToNameLookup.ContainsValue(calculatedName))
+                    if (!spellNamesClean.ContainsValue(calculatedName) && !usedSpellNames.Contains(calculatedName))
                     {
                         spellNamesClean.TryAdd(spellModelName.Key, calculatedName);
+                        usedSpellNames.Add(calculatedName);
                         nameSaved = true;
                     }
                     else
@@ -818,7 +818,7 @@ namespace WoWNamingLib.Namers
                 m2s.Reverse();
             }
 
-            var skyboxFDIDs = new List<uint>();
+            var skyboxFDIDs = new HashSet<uint>();
             try
             {
                 var skyboxDB = Namer.LoadDBC("LightSkybox");
@@ -836,7 +836,7 @@ namespace WoWNamingLib.Namers
                 Console.WriteLine("Can't load skybox DB for model naming: " + e.Message);
             }
 
-            var gameobjectFDIDs = new List<uint>();
+            var gameobjectFDIDs = new HashSet<uint>();
             try
             {
                 var godDB = Namer.LoadDBC("GameObjectDisplayInfo");
@@ -854,7 +854,7 @@ namespace WoWNamingLib.Namers
                 Console.WriteLine("Can't load GameObjectDisplayInfo DB for model naming: " + e.Message);
             }
 
-            var creatureFDIDs = new List<uint>();
+            var creatureFDIDs = new HashSet<uint>();
             var cmdToFDID = new Dictionary<uint, uint>();
             var fdidToCreatureName = new Dictionary<uint, List<string>>();
 
@@ -894,7 +894,7 @@ namespace WoWNamingLib.Namers
                 Console.WriteLine("Can't load Creature DBs for model naming: " + e.Message);
             }
 
-            var groundEffectDoodadFDIDs = new List<uint>();
+            var groundEffectDoodadFDIDs = new HashSet<uint>();
             try
             {
                 var gedDB = Namer.LoadDBC("GroundEffectDoodad");
@@ -931,12 +931,12 @@ namespace WoWNamingLib.Namers
             }
 
             var decorNames = new Dictionary<uint, string>();
-            var decorFDIDs = new List<uint>();
+            var decorFDIDs = new HashSet<uint>();
             // HouseDecor/Collectable M2s
             // TODO sources: spells for learning the decor
             try
             {
-                var dyeableDecorIDs = new List<uint>();
+                var dyeableDecorIDs = new HashSet<uint>();
 
                 var itemDB = Namer.LoadDBC("Item");
                 var decorDB = Namer.LoadDBC("HouseDecor");
@@ -956,7 +956,7 @@ namespace WoWNamingLib.Namers
                     Console.WriteLine("DecorDyeSlot is missing HouseDecorID field, can not list dyeable decor");
                 }
 
-                dyeableDecorIDs = dyeableDecorIDs.Distinct().ToList();
+                dyeableDecorIDs = dyeableDecorIDs.Distinct().ToHashSet();
 
                 var decorIDToFDID = new Dictionary<uint, uint>();
                 foreach (var decorEntry in decorDB.Values)
@@ -1032,7 +1032,7 @@ namespace WoWNamingLib.Namers
             var itemAppearance = Namer.LoadDBC("ItemAppearance");
             var itemModelNames = new Dictionary<uint, string>();
 
-            var itemFDIDs = new List<uint>();
+            var itemFDIDs = new HashSet<uint>();
 
             if (fullRun)
             {
@@ -1058,7 +1058,6 @@ namespace WoWNamingLib.Namers
                         }
                     }
 
-
                     var cfdDB = Namer.LoadDBC("ComponentModelFileData");
                     if (!cfdDB.AvailableColumns.Contains("ID") || !cfdDB.AvailableColumns.Contains("RaceID") || !cfdDB.AvailableColumns.Contains("GenderIndex"))
                         throw new Exception("ComponentModelFileData does not contain a required column");
@@ -1074,8 +1073,7 @@ namespace WoWNamingLib.Namers
                     foreach (var cfdEntry in cfdDB.Values)
                     {
                         var cfdFDID = uint.Parse(cfdEntry["ID"].ToString()!);
-                        if (!itemFDIDs.Contains(cfdFDID))
-                            itemFDIDs.Add(cfdFDID);
+                        itemFDIDs.Add(cfdFDID);
                     }
 
                     var itemAppearanceIDIToIconMap = new Dictionary<uint, uint>();
@@ -1095,7 +1093,8 @@ namespace WoWNamingLib.Namers
                             var modelRes = ((uint[])idiEntry["ModelResourcesID"])[i];
                             if (mfdDict.TryGetValue(modelRes, out var itemM2FDIDs))
                             {
-                                itemFDIDs.AddRange(itemM2FDIDs);
+                                foreach (var itemM2FDID in itemM2FDIDs)
+                                    itemFDIDs.Add(itemM2FDID);
 
                                 foreach (var itemM2FDID in itemM2FDIDs)
                                 {
@@ -1216,6 +1215,9 @@ namespace WoWNamingLib.Namers
 
                 m2Counter++;
 
+                if (!CASCManager.FileExists((int)fdid))
+                    continue;
+
                 using (var ms = new MemoryStream())
                 {
                     try
@@ -1286,7 +1288,7 @@ namespace WoWNamingLib.Namers
                         else if (fdidToCreatureName.TryGetValue(fdid, out var creatureNames))
                         {
                             Console.WriteLine("Found creature names " + string.Join(", ", creatureNames) + " for FDID " + fdid);
-                            currentModelName = fileDataID.ToString();
+                            currentModelName = creatureNames[0];
                         }
                         else
                         {
@@ -1922,7 +1924,7 @@ namespace WoWNamingLib.Namers
                                 }
                             }
 
-                            var uniqueTextureCombos = m2.textureCombos!.Distinct().ToList();
+                            var uniqueTextureCombos = m2.textureCombos!.Distinct().ToHashSet();
 
                             if (m2.textureFileDataIDs.Length != uniqueTextureCombos.Count)
                             {
@@ -2059,8 +2061,8 @@ namespace WoWNamingLib.Namers
         {
             // if there's a name already in the lookup, and it's not the same as the incoming name, we should override it to keep model names consistent
             if (!string.IsNullOrEmpty(incomingName))
-                if(Namer.IDToNameLookup.TryGetValue((int)fdid, out var existingName))
-                    if(!existingName.Equals(incomingName, StringComparison.OrdinalIgnoreCase))
+                if (Namer.IDToNameLookup.TryGetValue((int)fdid, out var existingName))
+                    if (!existingName.Equals(incomingName, StringComparison.OrdinalIgnoreCase))
                         return true;
 
             return fdid != 0 && (forceOverride || overrideName || Namer.NeedsName((int)fdid));
