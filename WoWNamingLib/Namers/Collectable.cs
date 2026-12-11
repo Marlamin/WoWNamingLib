@@ -103,7 +103,7 @@ namespace WoWNamingLib.Namers
                             if (itemM2FDID == 0)
                                 continue;
 
-                            if (itemModelSuffixes.ContainsKey(itemM2FDID))  
+                            if (itemModelSuffixes.ContainsKey(itemM2FDID))
                                 continue;
 
                             if (cfdDB.TryGetValue(int.Parse(itemM2FDID.ToString()), out var cfdRow))
@@ -391,10 +391,13 @@ namespace WoWNamingLib.Namers
                 }
                 else
                 {
-                    Console.WriteLine("Multiple filenames (" + uniqueList.Count() + ") for FDID " + filedataid + " current name: " + currentName);
-                    foreach (var entry in uniqueList)
+                    if (Namer.NeedsName((int)filedataid))
                     {
-                        Console.WriteLine("\t" + entry.itemAppearanceID + ", Description: " + entry.description + ", Filename: " + entry.filename);
+                        Console.WriteLine("Multiple filenames (" + uniqueList.Count() + ") for FDID " + filedataid + " current name: " + currentName);
+                        foreach (var entry in uniqueList)
+                        {
+                            Console.WriteLine("\t" + entry.itemAppearanceID + ", Description: " + entry.description + ", Filename: " + entry.filename);
+                        }
                     }
                 }
                 //foreach (var collectable in uniqueList)
