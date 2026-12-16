@@ -336,25 +336,60 @@ namespace WoWNamingLib.Namers
                 }
             }
 
+            var beamEffectDB = Namer.LoadDBC("BeamEffect");
+            if(!beamEffectDB.AvailableColumns.Contains("ID") || !beamEffectDB.AvailableColumns.Contains("BeamID"))
+                throw new Exception("BeamEffect DB2 does not contain ID or BeamID columns");
+
+            var spellChainEffectsDB = Namer.LoadDBC("SpellChainEffects");
+            if(!spellChainEffectsDB.AvailableColumns.Contains("ID") || !spellChainEffectsDB.AvailableColumns.Contains("TextureParticleFileDataID"))
+                throw new Exception("SpellChainEffects DB2 does not contain ID or TextureParticleFileDataID columns");
+
+            var beamParticleKits = new List<(uint particleModelFDID, uint spellVisualKitID)>();
             foreach (var svkeEntry in svkeDB.Values)
             {
-                if (uint.Parse(svkeEntry["EffectType"].ToString()!) != 2)
+                var effectType = uint.Parse(svkeEntry["EffectType"].ToString()!);
+
+                // 2 SpellVisualKitModelAttachID
+                // 13 BeamEffectID
+                // TODO: Other effects that may eventually tie into models
+                if (effectType != 2 && effectType != 13) 
                     continue;
 
-                var spkmaID = uint.Parse(svkeEntry["Effect"].ToString()!);
+                var effectID = uint.Parse(svkeEntry["Effect"].ToString()!);
                 var svkID = uint.Parse(svkeEntry["ParentSpellVisualKitID"].ToString()!);
 
-                if (svkmaIDToSvenID.TryGetValue((int)spkmaID, out var svenID))
+                if (effectType == 2)
                 {
-                    if (!svenToKit.TryGetValue(svenID, out var kitIDs))
+                    if (svkmaIDToSvenID.TryGetValue((int)effectID, out var svenID))
                     {
-                        svenToKit.Add(svenID, [svkID]);
+                        if (!svenToKit.TryGetValue(svenID, out var kitIDs))
+                        {
+                            svenToKit.Add(svenID, [svkID]);
+                        }
+                        else
+                        {
+                            if (!kitIDs.Contains(svkID))
+                                kitIDs.Add(svkID);
+                        }
                     }
-                    else
-                    {
-                        if (!kitIDs.Contains(svkID))
-                            kitIDs.Add(svkID);
-                    }
+                }
+                else if(effectType == 13)
+                {
+                    if(!beamEffectDB.TryGetValue((int)effectID, out var beamEffectEntry))
+                        continue;
+
+                    var spellChainEffectID = uint.Parse(beamEffectEntry["BeamID"].ToString()!);
+                    if (spellChainEffectID == 0)
+                        continue;
+
+                    if(!spellChainEffectsDB.TryGetValue((int)spellChainEffectID, out var spellChainEffectEntry))
+                        continue;
+
+                    var particleModelFDID = uint.Parse(spellChainEffectEntry["TextureParticleFileDataID"].ToString()!);
+                    if (particleModelFDID == 0)
+                        continue;
+
+                    beamParticleKits.Add((particleModelFDID, svkID));
                 }
             }
 
@@ -468,6 +503,39 @@ namespace WoWNamingLib.Namers
                 var spellID = uint.Parse(spellNameEntry["ID"].ToString()!);
                 var spellName = spellNameEntry["Name_lang"].ToString()!;
                 spellToSpellName.Add(spellID, spellName);
+            }
+
+            foreach (var (particleModelFDID, spellVisualKitID) in beamParticleKits)
+            {
+                if (!kitToVisual.TryGetValue(spellVisualKitID, out var svIDs))
+                    continue;
+
+                foreach (var svID in svIDs)
+                {
+                    if (!spellVisualToSpell.TryGetValue(svID, out var svInfos))
+                        continue;
+
+                    foreach (var svInfo in svInfos)
+                    {
+                        if (!spellToSpellName.TryGetValue(svInfo.spellID, out var spellName))
+                            continue;
+
+                        if (svInfo.context != "main")
+                            spellName += "_" + svInfo.context;
+
+                        var spellEntry = new SpellEntry()
+                        {
+                            SpellID = svInfo.spellID,
+                            SpellName = spellName,
+                            EventStart = svkToType[spellVisualKitID]
+                        };
+
+                        if (!spellNames.TryGetValue(particleModelFDID, out List<SpellEntry>? spellEntries))
+                            spellNames.Add(particleModelFDID, [spellEntry]);
+                        else
+                            spellEntries.Add(spellEntry);
+                    }
+                }
             }
 
             var svenDB = Namer.LoadDBC("SpellVisualEffectName");
