@@ -272,6 +272,8 @@ namespace WoWNamingLib.Namers
                 return;
             }
 
+            // TODO: MountXSpellVisualPicker => SpellVisualKitPickerEntry 
+
             var svenMap = new Dictionary<uint, uint>();
 
             var svkmaDB = Namer.LoadDBC("SpellVisualKitModelAttach");
@@ -602,6 +604,36 @@ namespace WoWNamingLib.Namers
                 encounterSpells.Add(spellID);
             }
 
+            var mountDB = Namer.LoadDBC("Mount");
+            foreach (var mountEntry in mountDB.Values)
+            {
+                var specialSpellVisualKitID = uint.Parse(mountEntry["MountSpecialSpellVisualKitID"].ToString()!);
+                if (specialSpellVisualKitID == 0)
+                    continue;
+
+                var mountSpellID = uint.Parse(mountEntry["SourceSpellID"].ToString()!);
+                if (!spellToSpellName.TryGetValue(mountSpellID, out var mountSpellName))
+                    continue;
+
+                // full svenmap scan here, not great, but its only for a few mounts (for now)
+                foreach (var svenEntry in svenMap)
+                {
+                    if (!svenToKit.TryGetValue(svenEntry.Key, out var kitIDs) || !kitIDs.Contains(specialSpellVisualKitID))
+                        continue;
+
+                    if (!spellNames.TryGetValue(svenEntry.Value, out List<SpellEntry>? spellEntries))
+                    {
+                        spellEntries = [];
+                        spellNames.Add(svenEntry.Value, spellEntries);
+                    }
+
+                    if (spellEntries.Any(entry => entry.SpellID == mountSpellID))
+                        continue;
+
+                    spellEntries.Add(new SpellEntry() { SpellID = mountSpellID, SpellName = mountSpellName, EventStart = 99990 }); // fake event mapped below
+                }
+            }
+
             var spellModelNames = new Dictionary<uint, SpellEntry>();
 
             foreach (var spellNameEntry in spellNames)
@@ -926,6 +958,10 @@ namespace WoWNamingLib.Namers
                     case 1991:
                         eventSuffix = "_Missile";
                         break;
+                    case 99990: // Fake, used above
+                        eventSuffix = "_MountSpecial";
+                        break;
+
                     default:
                         Console.WriteLine("Unknown event start " + spellModelName.Value.EventStart + " for Spell " + spellID + " (" + spellModelName.Value.SpellName + ")");
                         break;
