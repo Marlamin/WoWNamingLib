@@ -351,7 +351,16 @@ namespace WoWNamingLib.Namers
 
                 // 2 SpellVisualKitModelAttachID
                 // 13 BeamEffectID
+
                 // TODO: Other effects that may eventually tie into models
+                // 1 SpellProceduralEffect can in turn link to:
+                //      Type 9 => SpellVisualKitAreaModel::ID
+                //      Type 12 & 26 => SpellChainEffects::ID (similar to beam effect)
+                //      Type 27 => WeaponTrail::ID 
+                //      Type ?? there are a lot of unknown types here, need to figure out any more
+                // 8 SpellEffectEmission can link to SpellVisualKitAreaModel::ID
+                // 17 BarageEffect can link to SpellVisualEffectName::ID
+                // 20 SpellVisualKitDecalAttach -can- link to ModelFileDataIDs but this appears to be 0 for most/all entries used here?
                 if (effectType != 2 && effectType != 13) 
                     continue;
 
